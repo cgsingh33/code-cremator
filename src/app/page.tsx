@@ -74,6 +74,35 @@ export default function RoastPage() {
     clearSelection();
   }, [expandedItems]);
 
+  // Track page visits for Telegram notifications
+  useEffect(() => {
+    const trackVisit = async () => {
+      try {
+        // Get user's IP and other info
+        const response = await fetch('https://api.ipify.org?format=json');
+        const { ip } = await response.json();
+        
+        await fetch('/api/analytics', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            userAgent: navigator.userAgent,
+            ip: ip,
+            timestamp: new Date().toISOString(),
+            page: window.location.href,
+          }),
+        });
+      } catch (error) {
+        console.log('Analytics tracking failed:', error);
+      }
+    };
+
+    // Track visit on page load
+    trackVisit();
+  }, []);
+
   const toggleExpanded = (messageId: string) => {
     // Clear any existing selection before toggling
     if (window.getSelection) {
